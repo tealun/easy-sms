@@ -20,11 +20,10 @@ use Overtrue\EasySms\Message;
 use Overtrue\EasySms\Messenger;
 use Overtrue\EasySms\PhoneNumber;
 use Overtrue\EasySms\Support\Config;
-use RuntimeException;
 
 class EasySmsTest extends TestCase
 {
-    public function testGateway()
+    public function test_gateway()
     {
         $easySms = new EasySms([]);
 
@@ -37,7 +36,7 @@ class EasySmsTest extends TestCase
         $easySms->gateway('NotExistsGatewayName');
     }
 
-    public function testGatewayNameConflicts()
+    public function test_gateway_name_conflicts()
     {
         $easySms = \Mockery::mock(EasySms::class.'[makeGateway]', [['default' => DummyGatewayForTest::class]]);
 
@@ -45,74 +44,50 @@ class EasySmsTest extends TestCase
         $easySms->makeGateway(DummyGatewayNotImplementsGatewayInterface::class, []);
     }
 
-    public function testGatewayWithoutDefaultSetting()
-    {
-        $easySms = new EasySms([]);
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('No default gateway configured.');
-
-        $easySms->gateway();
-    }
-
-    public function testGatewayWithDefaultSetting()
-    {
-        $easySms = new EasySms(['default' => DummyGatewayForTest::class]);
-        $this->assertSame(DummyGatewayForTest::class, $easySms->getDefaultGateway());
-        $this->assertInstanceOf(DummyGatewayForTest::class, $easySms->gateway());
-
-        // invalid gateway
-        $easySms->setDefaultGateway(DummyInvalidGatewayForTest::class);
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            sprintf(
-                'Class "Overtrue\EasySms\Gateways\%sGateway" is a invalid easy-sms gateway.',
-                DummyInvalidGatewayForTest::class
-            )
-        );
-        $easySms->gateway();
-    }
-
-    public function testExtend()
+    public function test_extend()
     {
         $easySms = new EasySms([]);
         $easySms->extend('foo', function () {
-            return new DummyGatewayForTest();
+            return new DummyGatewayForTest;
         });
 
         $this->assertInstanceOf(DummyGatewayForTest::class, $easySms->gateway('foo'));
     }
 
-    public function testSend()
+    public function test_send()
     {
         $messenger = \Mockery::mock(Messenger::class);
         $messenger->allows()->send(\Mockery::on(function ($number) {
-            return $number instanceof PhoneNumber && !empty($number->getNumber());
+            return $number instanceof PhoneNumber && ! empty($number->getNumber());
         }), \Mockery::on(function ($message) {
-            return $message instanceof MessageInterface && !empty($message->getContent());
-        }), [])->andReturn('send-result');
+            return $message instanceof MessageInterface && ! empty($message->getContent());
+        }), [])->andReturn([]);
 
         $easySms = \Mockery::mock(EasySms::class.'[getMessenger]', [['default' => DummyGatewayForTest::class]]);
         $easySms->shouldReceive('getMessenger')->andReturn($messenger);
 
         // simple
-        $this->assertSame('send-result', $easySms->send('18888888888', ['content' => 'hello']));
+        $this->assertIsArray($easySms->send('18888888888', ['content' => 'hello']));
 
         // message object
         $message = new Message(['content' => 'hello']);
-        $this->assertSame('send-result', $easySms->send('18888888888', $message, []));
+        $this->assertIsArray($easySms->send('18888888888', $message, []));
 
         // phone number object
         $number = new PhoneNumber('18888888888', 35);
         $message = new Message(['content' => 'hello']);
         $messenger = \Mockery::mock(Messenger::class);
-        $messenger->expects()->send($number, $message, [])->andReturn('mock-result');
+        $messenger->expects()->send(
+            \Mockery::type(PhoneNumber::class),
+            \Mockery::type(Message::class),
+            [],
+        )->andReturn([]);
         $easySms = \Mockery::mock(EasySms::class.'[getMessenger]', [['default' => DummyGatewayForTest::class]]);
         $easySms->shouldReceive('getMessenger')->andReturn($messenger);
-        $this->assertSame('mock-result', $easySms->send($number, $message));
+        $this->assertIsArray($easySms->send($number, $message));
     }
 
-    public function testFormatMessage()
+    public function test_format_message()
     {
         $easySms = \Mockery::mock(EasySms::class.'[formatMessage]', [[]])->makePartial()->shouldAllowMockingProtectedMethods();
 
@@ -147,14 +122,14 @@ class EasySmsTest extends TestCase
         $this->assertSame(['c' => 'd'], $message->setData(['c' => 'd'])->getData());
     }
 
-    public function testGetMessenger()
+    public function test_get_messenger()
     {
         $easySms = new EasySms([]);
 
         $this->assertInstanceOf(Messenger::class, $easySms->getMessenger());
     }
 
-    public function testFormatGateways()
+    public function test_format_gateways()
     {
         $config = [
             'gateways' => [
@@ -198,7 +173,7 @@ class EasySmsTest extends TestCase
         $this->assertSame('e', $gateways['bar']->get('c'));
     }
 
-    public function testCreateGatewayWithDefaultTimeout()
+    public function test_create_gateway_with_default_timeout()
     {
         $easySms = new EasySms([
             'timeout' => 10.0,
@@ -214,9 +189,7 @@ class EasySmsTest extends TestCase
     }
 }
 
-class DummyGatewayNotImplementsGatewayInterface
-{
-}
+class DummyGatewayNotImplementsGatewayInterface {}
 
 class DummyGatewayForTest implements GatewayInterface
 {

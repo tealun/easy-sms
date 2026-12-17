@@ -26,37 +26,53 @@ class YunpianGateway extends Gateway
 {
     use HasHttpRequest;
 
-    const ENDPOINT_TEMPLATE = 'https://%s.yunpian.com/%s/%s/%s.%s';
+    public const ENDPOINT_TEMPLATE = 'https://%s.yunpian.com/%s/%s/%s.%s';
 
-    const ENDPOINT_VERSION = 'v2';
+    public const ENDPOINT_VERSION = 'v2';
 
-    const ENDPOINT_FORMAT = 'json';
+    public const ENDPOINT_FORMAT = 'json';
 
     /**
-     * @param \Overtrue\EasySms\Contracts\PhoneNumberInterface $to
-     * @param \Overtrue\EasySms\Contracts\MessageInterface     $message
-     * @param \Overtrue\EasySms\Support\Config                 $config
-     *
      * @return array
      *
-     * @throws \Overtrue\EasySms\Exceptions\GatewayErrorException ;
+     * @throws GatewayErrorException ;
      */
     public function send(PhoneNumberInterface $to, MessageInterface $message, Config $config)
     {
-        $endpoint = $this->buildEndpoint('sms', 'sms', 'single_send');
-
-        $signature = $config->get('signature', '');
-
-        $content = $message->getContent($this);
-
-        $result = $this->request('post', $endpoint, [
+        $template = $message->getTemplate($this);
+        $function = 'single_send';
+        $option = [
             'form_params' => [
                 'apikey' => $config->get('api_key'),
                 'mobile' => $to->getUniversalNumber(),
-                'text' => 0 === \stripos($content, '【') ? $content : $signature.$content,
             ],
-            'exceptions' => false,
-        ]);
+            'http_errors' => false,
+        ];
+
+        if (! is_null($template)) {
+            $function = 'tpl_single_send';
+            $data = [];
+
+            $templateData = $message->getData($this);
+            $templateData = isset($templateData) ? $templateData : [];
+            foreach ($templateData as $key => $value) {
+                $data[] = urlencode('#'.$key.'#').'='.urlencode($value);
+            }
+
+            $option['form_params'] = array_merge($option['form_params'], [
+                'tpl_id' => $template,
+                'tpl_value' => implode('&', $data),
+            ]);
+        } else {
+            $content = $message->getContent($this);
+            $signature = $config->get('signature', '');
+            $option['form_params'] = array_merge($option['form_params'], [
+                'text' => \stripos($content, '【') === 0 ? $content : $signature.$content,
+            ]);
+        }
+
+        $endpoint = $this->buildEndpoint('sms', 'sms', $function);
+        $result = $this->request('post', $endpoint, $option);
 
         if ($result['code']) {
             throw new GatewayErrorException($result['msg'], $result['code'], $result);
@@ -68,10 +84,9 @@ class YunpianGateway extends Gateway
     /**
      * Build endpoint url.
      *
-     * @param string $type
-     * @param string $resource
-     * @param string $function
-     *
+     * @param  string  $type
+     * @param  string  $resource
+     * @param  string  $function
      * @return string
      */
     protected function buildEndpoint($type, $resource, $function)

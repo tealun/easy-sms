@@ -19,42 +19,42 @@ use Psr\Http\Message\ResponseInterface;
 
 class HasHttpRequestTest extends TestCase
 {
-    public function testRequest()
+    public function test_request()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
-                ->shouldAllowMockingProtectedMethods();
+            ->shouldAllowMockingProtectedMethods();
         $mockBaseOptions = ['base_uri' => 'https://mock-base-options'];
         $mockResponse = \Mockery::mock(ResponseInterface::class);
         $mockHttpClient = \Mockery::mock(Client::class);
         $object->expects()->getHttpClient($mockBaseOptions)
-                ->andReturn($mockHttpClient)
-                ->once();
+            ->andReturn($mockHttpClient)
+            ->once();
         $object->expects()->getBaseOptions()->andReturn($mockBaseOptions);
         $object->expects()->unwrapResponse($mockResponse)->andReturn('unwrapped-api-result');
 
         $options = ['form_params' => ['foo' => 'bar']];
         $mockHttpClient->allows()->get('mock-endpoint', $options)->andReturn($mockResponse)->once();
-        $object->allows()->request(anyArgs())->passthru();
+        $object->shouldReceive('request')->withAnyArgs()->passthru();
 
         $this->assertSame('unwrapped-api-result', $object->request('get', 'mock-endpoint', $options));
     }
 
-    public function testGet()
+    public function test_get()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
-                ->shouldAllowMockingProtectedMethods();
+            ->shouldAllowMockingProtectedMethods();
         $object->expects()->request('get', 'mock-endpoint', [
             'headers' => ['Content-Type' => 'Mock-Content-Type'],
             'query' => ['foo' => 'bar'],
         ])->andReturns('mock-result')->once();
-        $object->allows()->get(anyArgs())->passthru();
+        $object->shouldReceive('get')->withAnyArgs()->passthru();
 
         $response = $object->get('mock-endpoint', ['foo' => 'bar'], ['Content-Type' => 'Mock-Content-Type']);
 
         $this->assertSame('mock-result', $response);
     }
 
-    public function testPost()
+    public function test_post()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
             ->shouldAllowMockingProtectedMethods();
@@ -62,39 +62,39 @@ class HasHttpRequestTest extends TestCase
             'headers' => ['Content-Type' => 'Mock-Content-Type'],
             'form_params' => ['foo' => 'bar'],
         ])->andReturns('mock-result')->once();
-        $object->allows()->post(anyArgs())->passthru();
+        $object->shouldReceive('post')->withAnyArgs()->passthru();
 
         $response = $object->post('mock-endpoint', ['foo' => 'bar'], ['Content-Type' => 'Mock-Content-Type']);
 
         $this->assertSame('mock-result', $response);
     }
 
-    public function testGetBaseOptions()
+    public function test_get_base_options()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
-                ->makePartial()
-                ->shouldAllowMockingProtectedMethods();
-        $object->allows()->getBaseOptions(anyArgs())->passthru();
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $object->shouldReceive('getBaseOptions')->withAnyArgs()->passthru();
 
         $this->assertSame('http://mock-uri', $object->getBaseOptions()['base_uri']);
         $this->assertSame(5.0, $object->getBaseOptions()['timeout']);
 
         // timeout overwrite
         $object = \Mockery::mock(DummyTimeoutClassForHasHttpRequestTrait::class)
-                ->makePartial()
-                ->shouldAllowMockingProtectedMethods();
-        $object->allows()->getBaseOptions(anyArgs())->passthru();
+            ->makePartial()
+            ->shouldAllowMockingProtectedMethods();
+        $object->shouldReceive('getBaseOptions')->withAnyArgs()->passthru();
 
         $this->assertSame('http://mock-uri', $object->getBaseOptions()['base_uri']);
         $this->assertSame(30.0, $object->getBaseOptions()['timeout']);
     }
 
-    public function testUnwrapResponseWithJsonResponse()
+    public function test_unwrap_response_with_json_response()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
             ->makePartial()
             ->shouldAllowMockingProtectedMethods();
-        $object->allows()->unwrapResponse(anyArgs())->passthru();
+        $object->shouldReceive('unwrapResponse')->withAnyArgs()->passthru();
 
         $body = ['foo' => 'bar'];
         $response = new Response(200, ['content-type' => 'application/json'], json_encode($body));
@@ -102,12 +102,12 @@ class HasHttpRequestTest extends TestCase
         $this->assertSame($body, $object->unwrapResponse($response));
     }
 
-    public function testUnwrapResponseWithXMLResponse()
+    public function test_unwrap_response_with_xml_response()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
             ->makePartial()
             ->shouldAllowMockingProtectedMethods();
-        $object->allows()->unwrapResponse(anyArgs())->passthru();
+        $object->shouldReceive('unwrapResponse')->withAnyArgs()->passthru();
 
         $body = '<xml>
                     <foo>hello</foo>
@@ -118,12 +118,12 @@ class HasHttpRequestTest extends TestCase
         $this->assertSame(['foo' => 'hello', 'bar' => 'world'], $object->unwrapResponse($response));
     }
 
-    public function testUnwrapResponseWithUnsupportedResponse()
+    public function test_unwrap_response_with_unsupported_response()
     {
         $object = \Mockery::mock(DummyClassForHasHttpRequestTrait::class)
             ->makePartial()
             ->shouldAllowMockingProtectedMethods();
-        $object->allows()->unwrapResponse(anyArgs())->passthru();
+        $object->shouldReceive('unwrapResponse')->withAnyArgs()->passthru();
 
         $body = 'something here.';
         $response = new Response(200, ['content-type' => 'text/plain'], $body);

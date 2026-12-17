@@ -18,15 +18,10 @@ use ArrayAccess;
  */
 class Config implements ArrayAccess
 {
-    /**
-     * @var array
-     */
-    protected $config;
+    protected array $config;
 
     /**
      * Config constructor.
-     *
-     * @param array $config
      */
     public function __construct(array $config = [])
     {
@@ -36,12 +31,9 @@ class Config implements ArrayAccess
     /**
      * Get an item from an array using "dot" notation.
      *
-     * @param string $key
-     * @param mixed  $default
-     *
-     * @return mixed
+     * @return array|mixed|null
      */
-    public function get($key, $default = null)
+    public function get(string $key, mixed $default = null): mixed
     {
         $config = $this->config;
 
@@ -49,12 +41,12 @@ class Config implements ArrayAccess
             return $config[$key];
         }
 
-        if (false === strpos($key, '.')) {
+        if (! str_contains($key, '.')) {
             return $default;
         }
 
         foreach (explode('.', $key) as $segment) {
-            if (!is_array($config) || !array_key_exists($segment, $config)) {
+            if (! is_array($config) || ! array_key_exists($segment, $config)) {
                 return $default;
             }
             $config = $config[$segment];
@@ -68,10 +60,9 @@ class Config implements ArrayAccess
      *
      * @see  http://php.net/manual/en/arrayaccess.offsetexists.php
      *
-     * @param mixed $offset <p>
-     *                      An offset to check for.
-     *                      </p>
-     *
+     * @param  mixed  $offset  <p>
+     *                         An offset to check for.
+     *                         </p>
      * @return bool true on success or false on failure.
      *              </p>
      *              <p>
@@ -79,7 +70,8 @@ class Config implements ArrayAccess
      *
      * @since 5.0.0
      */
-    public function offsetExists($offset)
+    #[\ReturnTypeWillChange]
+    public function offsetExists(mixed $offset): bool
     {
         return array_key_exists($offset, $this->config);
     }
@@ -89,15 +81,15 @@ class Config implements ArrayAccess
      *
      * @see  http://php.net/manual/en/arrayaccess.offsetget.php
      *
-     * @param mixed $offset <p>
-     *                      The offset to retrieve.
-     *                      </p>
-     *
+     * @param  mixed  $offset  <p>
+     *                         The offset to retrieve.
+     *                         </p>
      * @return mixed Can return all value types
      *
      * @since 5.0.0
      */
-    public function offsetGet($offset)
+    #[\ReturnTypeWillChange]
+    public function offsetGet(mixed $offset): mixed
     {
         return $this->get($offset);
     }
@@ -107,16 +99,17 @@ class Config implements ArrayAccess
      *
      * @see  http://php.net/manual/en/arrayaccess.offsetset.php
      *
-     * @param mixed $offset <p>
-     *                      The offset to assign the value to.
-     *                      </p>
-     * @param mixed $value  <p>
-     *                      The value to set.
-     *                      </p>
+     * @param  mixed  $offset  <p>
+     *                         The offset to assign the value to.
+     *                         </p>
+     * @param  mixed  $value  <p>
+     *                        The value to set.
+     *                        </p>
      *
      * @since 5.0.0
      */
-    public function offsetSet($offset, $value)
+    #[\ReturnTypeWillChange]
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         if (isset($this->config[$offset])) {
             $this->config[$offset] = $value;
@@ -128,13 +121,14 @@ class Config implements ArrayAccess
      *
      * @see  http://php.net/manual/en/arrayaccess.offsetunset.php
      *
-     * @param mixed $offset <p>
-     *                      The offset to unset.
-     *                      </p>
+     * @param  mixed  $offset  <p>
+     *                         The offset to unset.
+     *                         </p>
      *
      * @since 5.0.0
      */
-    public function offsetUnset($offset)
+    #[\ReturnTypeWillChange]
+    public function offsetUnset(mixed $offset): void
     {
         if (isset($this->config[$offset])) {
             unset($this->config[$offset]);

@@ -1,17 +1,18 @@
 <h1 align="center">Easy SMS</h1>
 
-<p align="center">:calling: 一款满足你的多种发送需求的短信发送组件</p>
+<p align="center">:calling: 一款多渠道的短信发送组件</p>
 
 <p align="center">
-<a href="https://travis-ci.org/overtrue/easy-sms"><img src="https://travis-ci.org/overtrue/easy-sms.svg?branch=master" alt="Build Status"></a>
 <a href="https://packagist.org/packages/overtrue/easy-sms"><img src="https://poser.pugx.org/overtrue/easy-sms/v/stable.svg" alt="Latest Stable Version"></a>
 <a href="https://packagist.org/packages/overtrue/easy-sms"><img src="https://poser.pugx.org/overtrue/easy-sms/v/unstable.svg" alt="Latest Unstable Version"></a>
-<a href="https://scrutinizer-ci.com/g/overtrue/easy-sms/?branch=master"><img src="https://scrutinizer-ci.com/g/overtrue/easy-sms/badges/quality-score.png?b=master" alt="Scrutinizer Code Quality"></a>
 <a href="https://scrutinizer-ci.com/g/overtrue/easy-sms/?branch=master"><img src="https://scrutinizer-ci.com/g/overtrue/easy-sms/badges/coverage.png?b=master" alt="Code Coverage"></a>
 <a href="https://packagist.org/packages/overtrue/easy-sms"><img src="https://poser.pugx.org/overtrue/easy-sms/downloads" alt="Total Downloads"></a>
 <a href="https://packagist.org/packages/overtrue/easy-sms"><img src="https://poser.pugx.org/overtrue/easy-sms/license" alt="License"></a>
 </p>
 
+<p align="center">
+<a href="https://github.com/sponsors/overtrue"><img src="https://github.com/overtrue/overtrue/blob/master/sponsor-me-button-s.svg?raw=true" alt="Sponsor me" style="max-width: 100%;"></a>
+</p>
 
 ## 特点
 
@@ -25,6 +26,10 @@
 
 ## 平台支持
 
+- [腾讯云 SMS](https://cloud.tencent.com/product/sms)
+- [Ucloud](https://www.ucloud.cn)
+- [七牛云](https://www.qiniu.com/)
+- [SendCloud](http://www.sendcloud.net/)
 - [阿里云](https://www.aliyun.com/)
 - [云片](https://www.yunpian.com)
 - [Submail](https://www.mysubmail.com)
@@ -32,37 +37,49 @@
 - [容联云通讯](http://www.yuntongxun.com)
 - [互亿无线](http://www.ihuyi.com)
 - [聚合数据](https://www.juhe.cn)
-- [SendCloud](http://www.sendcloud.net/)
 - [百度云](https://cloud.baidu.com/)
 - [华信短信平台](http://www.ipyy.com/)
 - [253云通讯（创蓝）](https://www.253.com/)
+- [创蓝云智](https://www.chuanglan.com/)
 - [融云](http://www.rongcloud.cn)
 - [天毅无线](http://www.85hu.com/)
-- [腾讯云 SMS](https://cloud.tencent.com/product/sms)
-- [阿凡达数据](http://www.avatardata.cn/)
 - [华为云](https://www.huaweicloud.com/product/msgsms.html)
 - [网易云信](https://yunxin.163.com/sms)
 - [云之讯](https://www.ucpaas.com/index.html)
 - [凯信通](http://www.kingtto.cn/)
-- [七牛云](https://www.qiniu.com/)
 - [UE35.net](http://uesms.ue35.cn/)
-- [Ucloud](https://www.ucloud.cn)
+- [短信宝](http://www.smsbao.com/)
+- [Tiniyo](https://tiniyo.com/)
+- [摩杜云](https://www.moduyun.com/)
+- [融合云（助通）](https://www.ztinfo.cn/products/sms)
+- [蜘蛛云](https://zzyun.com/)
+- [融合云信](https://maap.wo.cn/)
+- [天瑞云](http://cms.tinree.com/)
+- [时代互联](https://www.now.cn/)
+- [火山引擎](https://console.volcengine.com/sms/)
+- [移动云MAS（黑名单模式）](https://mas.10086.cn)
+- [电信天翼云](https://www.ctyun.cn/document/10020426/10021544)
+- [微趣云](https://sms.weiqucloud.com/)
+- [秒信短信平台](http://www.51miaoxin.com)
 
 ## 环境需求
 
-- PHP >= 5.6
+- PHP >= 8.4（已在 PHP 8.5 上验证）
+- [guzzlehttp/guzzle](https://github.com/guzzle/guzzle) `^7.0 || ^8.0`
+
+> Guzzle 8 起 `headers` 选项的值必须是字符串（或非空字符串数组）。在网关配置的 `options.headers` 里传入数字、布尔值或 `null` 时会触发 `GuzzleHttp\Exception\InvalidArgumentException`，请先自行转成字符串。
 
 ## 安装
 
 ```shell
-$ composer require "overtrue/easy-sms"
+composer require "overtrue/easy-sms"
 ```
 
 **For Laravel notification**
 
 如果你喜欢使用 [Laravel Notification](https://laravel.com/docs/5.8/notifications), 可以考虑直接使用朋友封装的拓展包：
 
-https://github.com/yl/easysms-notification-channel
+<https://github.com/yl/easysms-notification-channel>
 
 ## 使用
 
@@ -190,6 +207,7 @@ $easySms->send(13188888888, [
 ## 返回值
 
 由于使用多网关发送，所以返回值为一个数组，结构如下：
+
 ```php
 [
     'yunpian' => [
@@ -351,6 +369,62 @@ $easySms->send(13188888888, $message);
     ],
 ```
 
+### [阿里云国际](https://www.alibabacloud.com/help/zh/doc-detail/160524.html)
+
+短信内容使用 `template` + `data`
+
+```php
+    'aliyunintl' => [
+        'access_key_id' => '',
+        'access_key_secret' => '',
+        'sign_name' => '',
+    ],
+```
+
+发送示例：
+
+```php
+use Overtrue\EasySms\PhoneNumber;
+
+$easySms = new EasySms($config);
+$phone_number = new PhoneNumber(18888888888, 86);
+
+$easySms->send($phone_number, [
+    'content' => '您好：先生/女士！您的验证码为${code}，有效时间是5分钟，请及时验证。',
+    'template' => 'SMS_00000001', // 模板ID
+    'data' => [
+        "code" => 521410,
+    ],
+]);
+```
+
+
+### [阿里云短信认证](https://help.aliyun.com/zh/pnvs/getting-started/sms-authentication-service-novice-guide)
+
+短信内容使用 `template` + `data`
+
+```php
+    'aliyundypns' => [
+        'access_key_id' => '',
+        'access_key_secret' => '',
+        'sign_name' => '', // 不可自定义，可选：速通互联验证码、云渚科技验证服务等
+    ],
+```
+
+发送示例：
+
+```php
+$easySms = new EasySms($config);
+
+$easySms->send('18888888888', [
+    'template' => '100001', // 模板ID，详见：https://dypns.console.aliyun.com/smsCertParamsConfig
+    'data' => [
+        "code" => 1234,
+        "min" => 5, // 有效时间（分钟）
+    ],
+]);
+```
+
 ### [云片](https://www.yunpian.com)
 
 短信内容使用 `content`
@@ -430,6 +504,7 @@ $easySms->send(13188888888, $message);
         'timestamp' => false, // 是否启用时间戳
     ],
 ```
+
 ### [百度云](https://cloud.baidu.com/)
 
 短信内容使用 `template` + `data`
@@ -480,6 +555,47 @@ $easySms->send(13188888888, $message);
     ],
 ```
 
+### [创蓝云智](https://www.chuanglan.com/)
+
+普通短信发送内容使用 `content`
+
+```php
+    'chuanglanv1' => [
+        'account' => '',
+        'password' => '',
+        'needstatus' => false,
+        'channel' => \Overtrue\EasySms\Gateways\Chuanglanv1Gateway::CHANNEL_NORMAL_CODE,
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'content' => xxxxxxx
+]);
+```
+
+变量短信发送内容使用 `template` + `data`
+
+```php
+    'chuanglanv1' => [
+        'account' => '',
+        'password' => '',
+        'needstatus' => false,
+        'channel' => \Overtrue\EasySms\Gateways\Chuanglanv1Gateway::CHANNEL_VARIABLE_CODE,
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'template' => xxxxxx, // 模板内容
+    'data' => 'phone":"15800000000,1234；15300000000,4321',
+]);
+```
+
 ### [融云](http://www.rongcloud.cn)
 
 短信分为两大类，验证类和通知类短信。 发送验证类短信使用 `template` + `data`
@@ -516,26 +632,41 @@ $easySms->send(13188888888, $message);
     ],
 ```
 
-### [腾讯云 SMS](https://cloud.tencent.com/product/sms)
+### [tiniyo](https://www.tiniyo.com)
 
-短信内容使用 `content`
+短信使用 `content`
+发送对象需要 使用`+`添加区号
 
 ```php
-    'qcloud' => [
-        'sdk_app_id' => '', // SDK APP ID
-        'app_key' => '', // APP KEY
-        'sign_name' => '', // 短信签名，如果使用默认签名，该字段可缺省（对应官方文档中的sign）
+    'tiniyo' => [
+        'account_sid' => '', // auth_id from https://tiniyo.com
+        'from' => '', // 发送的号码 可以在控制台购买
+        'token' => '', // auth_secret from https://tiniyo.com
     ],
 ```
 
-### [阿凡达数据](http://www.avatardata.cn/)
+### [腾讯云 SMS](https://cloud.tencent.com/product/sms)
 
 短信内容使用 `template` + `data`
 
 ```php
-    'avatardata' => [
-        'app_key' => '', // APP KEY
+    'qcloud' => [
+        'sdk_app_id' => '', // 短信应用的 SDK APP ID
+        'secret_id' => '', // SECRET ID
+        'secret_key' => '', // SECRET KEY
+        'sign_name' => '腾讯CoDesign', // 短信签名
     ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'template' => 101234, // 模板ID
+    'data' => [
+        "a", 'b', 'c', 'd', //按占位顺序给值
+    ],
+]);
 ```
 
 ### [华为云 SMS](https://www.huaweicloud.com/product/msgsms.html)
@@ -603,6 +734,18 @@ $easySms->send(18888888888, [
 ]);
 ```
 
+通知模板短信
+
+```php
+$easySms->send(18888888888, [
+    'template' => 'templateid',    // 模板编号(由客户顾问配置之后告知开发者)
+    'data' => [
+        'action' => 'sendTemplate', // 默认为 `sendCode`，校验短信验证码使用 `verifyCode`
+        'params' => [1,2,3], //短信参数列表，用于依次填充模板
+    ],
+]);
+```
+
 ### [云之讯](https://www.ucpaas.com/index.html)
 
 短信内容使用 `template` + `data`
@@ -663,14 +806,16 @@ $easySms->send(18888888888, [
     ],
 ]);
 ```
+
 ### [Ucloud](https://www.ucloud.cn/)
+
 短信使用 `template` + `data`
 
 ```php
   'ucloud' => [
         'private_key'  => '',    //私钥
         'public_key'   => '',    //公钥
-        ’sig_content‘  => '',    // 短信签名,
+        'sig_content'  => '',    // 短信签名,
         'project_id'   => '',    //项目ID,子账号才需要该参数
     ],
 ```
@@ -686,11 +831,318 @@ $easySms->send(18888888888, [
 
 ```
 
-## PHP 扩展包开发
+### [短信宝](http://www.smsbao.com/)
 
-> 想知道如何从零开始构建 PHP 扩展包？
->
-> 请关注我的实战课程，我会在此课程中分享一些扩展开发经验 —— [《PHP 扩展包实战教程 - 从入门到发布》](https://learnku.com/courses/creating-package)
+短信使用 `content`
+
+```php
+  'smsbao' => [
+        'user'  => '',    //账号
+        'password'   => ''   //密码
+    ],
+```
+
+```php
+$easySms->send(18888888888, [
+    'content' => '您的验证码为: 6379',       //短信模板
+]);
+
+```
+
+### [摩杜云](https://www.moduyun.com/)
+
+短信使用 `template` + `data`
+
+```php
+  'moduyun' => [
+        'accesskey' => '',  //必填 ACCESS KEY
+        'secretkey' => '',  //必填 SECRET KEY
+        'signId'    => '',  //选填 短信签名，如果使用默认签名，该字段可缺省
+        'type'      => 0,   //选填 0:普通短信;1:营销短信
+    ],
+```
+
+```php
+$easySms->send(18888888888, [
+    'template' => '5a95****b953',   //短信模板
+    'data' => [
+        1234,   //模板参数，对应模板的{1}
+        30      //模板参数，对应模板的{2}
+        //...
+    ],
+]);
+
+```
+
+### [融合云（助通）](https://www.ztinfo.cn/products/sms)
+
+短信使用 `template` + `data`
+
+```php
+  'rongheyun' => [
+        'username' => '',  //必填 用户名
+        'password' => '',  //必填 密码
+        'signature'=> '',  //必填 已报备的签名
+    ],
+```
+
+```php
+$easySms->send(18888888888, [
+    'template' => '31874',   //短信模板
+    'data' => [
+        'valid_code' => '888888',   //模板参数，对应模板的{valid_code}
+        //...
+    ],
+]);
+
+```
+
+### [蜘蛛云](https://zzyun.com/)
+
+短信使用 `template` + `data`
+
+```php
+  'zzyun' => [
+        'user_id' => '',    //必填 会员ID
+        'secret' => '',     //必填 接口密钥
+        'sign_name'=> '',   //必填 短信签名
+    ],
+```
+
+```php
+$easySms->send(18888888888, [
+    'template' => 'SMS_210317****',   //短信模板
+    'data' => [
+        'code' => '888888',   //模板参数，对应模板的{code}
+        //...
+    ],
+]);
+
+```
+
+### [融合云信](https://maap.wo.cn/)
+
+短信使用 `template` + `data`
+
+```php
+  'maap' => [
+        'cpcode' => '',    //必填 商户编码
+        'key' => '',     //必填 接口密钥
+        'excode'=> '',   //选填 扩展名
+    ],
+```
+
+```php
+$easySms->send(18888888888, [
+    'template' => '356120',   //短信模板
+    'data' => [
+        '123465'
+    ],//模板参数
+]);
+
+```
+
+### [天瑞云](http://cms.tinree.com/)
+
+短信内容使用 `template` + `data`
+
+```php
+    'tinree' => [
+        'accesskey' => '', // 平台分配给用户的accesskey
+        'secret' => '', // 平台分配给用户的secret
+        'sign' => '', // 平台上申请的接口短信签名或者签名ID
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'template' => '123456', // 模板ID
+    'data' => [
+        "a", 'b', 'c', //按模板变量占位顺序
+    ],
+]);
+```
+
+### [时代互联](https://www.now.cn/)
+
+短信使用 `content`
+
+```php
+  'nowcn' => [
+        'key'  => '',    //用户ID
+        'secret'   => '',    //开发密钥
+        'api_type'  => '',    // 短信通道,
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'content'  => '您的验证码为: 6379',
+]);
+```
+
+### [火山引擎](https://console.volcengine.com/sms/)
+
+短信内容使用 `template` + `data`
+
+```php
+    'volcengine' => [
+        'access_key_id' => '', // 平台分配给用户的access_key_id
+        'access_key_secret' => '', // 平台分配给用户的access_key_secret
+        'region_id' => 'cn-north-1', // 国内节点 cn-north-1，国外节点 ap-singapore-1，不填或填错，默认使用国内节点
+        'sign_name' => '', // 平台上申请的接口短信签名或者签名ID，可不填，发送短信时data中指定
+        'sms_account' => '', // 消息组帐号,火山短信页面右上角，短信应用括号中的字符串，可不填，发送短信时data中指定
+    ],
+```
+
+发送示例1：
+
+```php
+$easySms->send(18888888888, [
+    'template' => 'SMS_123456', // 模板ID
+    'data' => [
+       "code" => 1234 // 模板变量
+    ],
+]);
+```
+
+发送示例2：
+
+```php
+$easySms->send(18888888888, [
+    'template' => 'SMS_123456', // 模板ID
+    'data' => [
+        "template_param" => ["code" => 1234], // 模板变量参数
+        "sign_name" => "yoursignname", // 签名，覆盖配置文件中的sign_name
+        "sms_account" => "yoursmsaccount", // 消息组帐号，覆盖配置文件中的sms_account
+        "phone_numbers" => "18888888888,18888888889", // 手机号，批量发送，英文的逗号连接多个手机号，覆盖发送方法中的填入的手机号
+    ],
+]);
+```
+
+### [移动云MAS（黑名单模式）](https://mas.10086.cn/)
+
+短信内容使用 `template` + `data`
+
+```php
+    'yidongmasblack' => [
+        'ecName' => '', // 机构名称
+        'secretKey' => '', // 密钥
+        'apId' => '', // 应用ID
+        'sign' => '', // 签名
+        'addSerial' => '', // 通道号默认空
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'content'  => '您的验证码为: 6379',
+]);
+```
+
+### [电信天翼云](https://www.ctyun.cn/)
+
+短信使用 `content`
+
+```php
+  'ctyun' => [
+        'access_key'  => '',    //用户access
+        'secret_key'   => '',    //开发密钥secret
+        'sign'  => '验证码测试',    // 短信下发签名,
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'content' => $content,
+    'template' => 'SMS64124870510', // 模板ID
+    'data' => [
+        "code" => 123456,
+    ],
+]);
+```
+
+### [微趣云](https://sms.weiqucloud.com/)
+
+短信使用 `content`
+
+```php
+  'weiqucloud' => [
+        'userId'  => '',    // 服务商会提供 
+        'account'   => '',    //服务商会提供
+        'password'  => '',    // 服务商会提供,
+    ],
+```
+
+发送示例：
+
+```php
+$easySms->send(18888888888, [
+    'content'  =>"【已备案签名】您的验证码是 xx。",
+]);
+```
+
+### [秒信短信平台](http://www.51miaoxin.com)
+
+短信使用 `content` 或 `template`，根据消息内容自动选择发送方式：
+
+1. 设置 `template`（模板短信）→ 走模板接口（`/sms/sendTemplateParamd`）
+2. 未设置 `template` 但配置了 `signature_id`（固定签名）→ 走固定签名接口（`/sms/sendFixedSignature`）
+3. 未设置 `template` 且未配置 `signature_id`（自定义内容）→ 走发送接口（`/sms/send`）
+
+```php
+  'miaoxin' => [
+        'account'  => '',    // 服务商提供的账号
+        'secret'   => '',    // 服务商提供的密钥，用于生成 token 签名
+        // 'signature_id' => '',   // 可选，固定签名 ID（配置后自定义内容走固定签名接口）
+        // 'ref' => '',            // 可选，客户自定义编号，用于对账
+        // 'ext' => '',            // 可选，分机号
+        // 'schedule' => '',       // 可选，定时发送时间，模板短信专用
+        // 'endpoint' => '',       // 可选，接口地址覆盖，默认 http://www.51miaoxin.com
+    ],
+```
+
+发送示例（自定义内容）：
+
+```php
+$easySms->send(18888888888, [
+    'content'  => '【秒信】您的验证码是 6379，5 分钟内有效。',
+]);
+```
+
+发送示例（模板短信）：
+
+```php
+$easySms->send(18888888888, [
+    'template' => '模板ID',
+    'data' => [
+        '1234', // 对应模板的 param1、param2…按顺序填充，最多 8 个
+        '张三',
+    ],
+]);
+```
+
+> 自定义内容时如需固定签名，在配置中加上 `signature_id` 即可自动切换到固定签名发送方式。
+
+## :heart: 支持我
+
+[![Sponsor me](https://github.com/overtrue/overtrue/blob/master/sponsor-me.svg?raw=true)](https://github.com/sponsors/overtrue)
+
+如果你喜欢我的项目并想支持它，[点击这里 :heart:](https://github.com/sponsors/overtrue)
+
+## Project supported by JetBrains
+
+Many thanks to Jetbrains for kindly providing a license for me to work on this and other open-source projects.
+
+[![](https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg)](https://www.jetbrains.com/?from=https://github.com/overtrue)
 
 ## License
 

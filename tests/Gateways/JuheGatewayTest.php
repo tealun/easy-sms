@@ -20,7 +20,7 @@ use Overtrue\EasySms\Tests\TestCase;
 
 class JuheGatewayTest extends TestCase
 {
-    public function testSend()
+    public function test_send()
     {
         $config = [
             'app_key' => 'mock-key',
@@ -30,7 +30,7 @@ class JuheGatewayTest extends TestCase
         $params = [
             'mobile' => 18188888888,
             'tpl_id' => 'mock-tpl-id',
-            'tpl_value' => http_build_query(['#code#' => 1234]),
+            'tpl_value' => urldecode(http_build_query(['#code#' => 1234])),
             'dtype' => 'json',
             'key' => 'mock-key',
         ];
@@ -44,12 +44,12 @@ class JuheGatewayTest extends TestCase
             ])->times(2);
 
         $message = new Message([
-                'content' => 'This is a huyi test message.',
-                'template' => 'mock-tpl-id',
-                'data' => [
-                    'code' => 1234,
-                ],
-            ]);
+            'content' => 'This is a huyi test message.',
+            'template' => 'mock-tpl-id',
+            'data' => [
+                'code' => 1234,
+            ],
+        ]);
 
         $config = new Config($config);
 

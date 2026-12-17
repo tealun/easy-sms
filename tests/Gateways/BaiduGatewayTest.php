@@ -20,7 +20,7 @@ use Overtrue\EasySms\Tests\TestCase;
 
 class BaiduGatewayTest extends TestCase
 {
-    public function testSend()
+    public function test_send()
     {
         $config = [
             'ak' => 'mock-ak',
@@ -29,15 +29,15 @@ class BaiduGatewayTest extends TestCase
         ];
         $gateway = \Mockery::mock(BaiduGateway::class.'[request]', [$config])->shouldAllowMockingProtectedMethods();
         $expected = [
-            'phoneNumber' => 18888888888,
-            'templateCode' => 'mock-tpl-id',
-            'invokeId' => $config['invoke_id'],
+            'mobile' => 18888888888,
+            'template' => 'mock-tpl-id',
+            'signatureId' => $config['invoke_id'],
             'contentVar' => ['mock-data-1', 'mock-data-2'],
         ];
         $gateway->shouldReceive('request')->with(
             'post',
             \Mockery::on(function ($api) {
-                return 0 == strpos($api, 'http://'.BaiduGateway::ENDPOINT_HOST.BaiduGateway::ENDPOINT_URI);
+                return strpos($api, 'http://'.BaiduGateway::ENDPOINT_HOST.BaiduGateway::ENDPOINT_URI) == 0;
             }),
             \Mockery::on(function ($params) use ($expected) {
                 ksort($params['json']);
